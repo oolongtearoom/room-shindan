@@ -1,0 +1,672 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>買い物タイプ診断｜楽天ROOM版</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;500;700;800&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        --bg: #faf5ea;
+        --bg-soft: #f3ecd9;
+        --card: #fffdf7;
+        --ink: #4a3826;
+        --ink-soft: #7a6752;
+        --matcha: #7d9b4e;
+        --matcha-deep: #5c7a36;
+        --matcha-soft: #e6edd4;
+        --tea: #a5713f;
+        --tea-deep: #8a5a2e;
+        --line: #e3d7bd;
+        --accent-bg: #fdf3df;
+        --shadow: 0 6px 20px rgba(122, 90, 46, 0.12);
+        --radius: 20px;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #2b2118;
+          --bg-soft: #342920;
+          --card: #3a2d20;
+          --ink: #f2e7d3;
+          --ink-soft: #cbb894;
+          --matcha: #a8c47a;
+          --matcha-deep: #c3da9a;
+          --matcha-soft: #42502c;
+          --tea: #d9a860;
+          --tea-deep: #e8bc7c;
+          --line: #57432e;
+          --accent-bg: #453322;
+          --shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+        }
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", "Hiragino Sans", "Yu Gothic UI", sans-serif;
+        line-height: 1.7;
+        min-height: 100dvh;
+        display: flex;
+        flex-direction: column;
+      }
+      button { font-family: inherit; }
+      .wrap {
+        width: 100%;
+        max-width: 560px;
+        margin: 0 auto;
+        padding: 20px 18px 8px;
+        flex: 1;
+        width: 100%;
+      }
+      .screen { display: none; }
+      .screen.active { display: block; animation: fadein 0.35s ease; }
+      @keyframes fadein {
+        from { opacity: 0; transform: translateY(6px); }
+        to { opacity: 1; transform: none; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .screen.active { animation: none; }
+      }
+
+      /* ---------- Title screen ---------- */
+      .hero { text-align: center; padding: 28px 4px 8px; }
+      .hero .cup { display: block; margin: 0 auto 10px; }
+      .hero h1 {
+        font-size: 2rem;
+        font-weight: 800;
+        margin: 6px 0 4px;
+        letter-spacing: 0.04em;
+        color: var(--ink);
+      }
+      .hero .sub {
+        display: inline-block;
+        background: var(--matcha-soft);
+        color: var(--matcha-deep);
+        font-weight: 700;
+        font-size: 0.9rem;
+        padding: 4px 16px;
+        border-radius: 999px;
+        margin: 8px 0 14px;
+      }
+      .hero p.lead {
+        color: var(--ink-soft);
+        font-size: 0.98rem;
+        margin: 0 auto 8px;
+        max-width: 26em;
+      }
+      .type-chips {
+        display: flex; flex-wrap: wrap; gap: 8px;
+        justify-content: center; margin: 18px 0 6px;
+      }
+      .type-chips span {
+        background: var(--card);
+        border: 1.5px solid var(--line);
+        border-radius: 999px;
+        padding: 5px 13px;
+        font-size: 0.82rem;
+        font-weight: 700;
+        color: var(--ink-soft);
+      }
+      .btn-primary {
+        display: block;
+        width: 100%;
+        margin: 26px 0 10px;
+        padding: 16px 20px;
+        min-height: 56px;
+        border: none;
+        border-radius: 999px;
+        background: var(--matcha);
+        color: #fff;
+        font-size: 1.1rem;
+        font-weight: 800;
+        letter-spacing: 0.05em;
+        cursor: pointer;
+        box-shadow: var(--shadow);
+      }
+      .btn-primary:active { transform: scale(0.98); }
+      @media (prefers-color-scheme: dark) {
+        .btn-primary { color: #26300f; }
+      }
+      .note-small { text-align: center; color: var(--ink-soft); font-size: 0.8rem; margin: 4px 0 0; }
+
+      /* ---------- Quiz ---------- */
+      .progress-row {
+        display: flex; align-items: baseline; justify-content: space-between;
+        margin: 6px 2px 8px;
+      }
+      .progress-count { font-weight: 800; font-size: 1rem; color: var(--tea-deep); }
+      .progress-count .total { color: var(--ink-soft); font-size: 0.85rem; font-weight: 700; }
+      .progress-label { font-size: 0.8rem; color: var(--ink-soft); font-weight: 700; }
+      .progress-bar {
+        height: 10px; border-radius: 999px; background: var(--bg-soft);
+        border: 1px solid var(--line); overflow: hidden; margin-bottom: 22px;
+      }
+      .progress-fill {
+        height: 100%; width: 10%;
+        background: var(--matcha);
+        border-radius: 999px;
+        transition: width 0.3s ease;
+      }
+      @media (prefers-reduced-motion: reduce) { .progress-fill { transition: none; } }
+      .q-card {
+        background: var(--card);
+        border: 1.5px solid var(--line);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+        padding: 22px 18px 18px;
+      }
+      .q-num {
+        font-size: 0.8rem; font-weight: 800; color: var(--matcha-deep);
+        letter-spacing: 0.08em; margin: 0 0 6px;
+      }
+      .q-text { font-size: 1.13rem; font-weight: 700; margin: 0 0 18px; line-height: 1.6; }
+      .options { display: grid; gap: 10px; }
+      .opt {
+        display: block; width: 100%; text-align: left;
+        background: var(--bg);
+        border: 2px solid var(--line);
+        border-radius: 14px;
+        padding: 13px 15px;
+        min-height: 52px;
+        font-size: 0.98rem; font-weight: 500; color: var(--ink);
+        cursor: pointer; line-height: 1.55;
+      }
+      .opt:hover, .opt:focus-visible { border-color: var(--matcha); background: var(--matcha-soft); }
+      .opt:active { transform: scale(0.99); }
+      .btn-back {
+        margin-top: 18px;
+        background: none; border: none;
+        color: var(--ink-soft);
+        font-size: 0.92rem; font-weight: 700;
+        padding: 10px 14px; min-height: 44px;
+        cursor: pointer;
+      }
+      .btn-back:disabled { opacity: 0.35; cursor: default; }
+
+      /* ---------- Result ---------- */
+      .result-head { text-align: center; padding-top: 10px; }
+      .result-head .your-type {
+        font-size: 0.85rem; font-weight: 800; color: var(--tea-deep);
+        letter-spacing: 0.1em; margin: 0;
+      }
+      .result-head h2 {
+        font-size: 1.75rem; font-weight: 800; margin: 4px 0 6px; line-height: 1.35;
+      }
+      .catch {
+        font-size: 1.02rem; font-weight: 700; color: var(--matcha-deep);
+        margin: 0 auto 4px; max-width: 24em; line-height: 1.6;
+      }
+      .result-card {
+        background: var(--card);
+        border: 1.5px solid var(--line);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+        padding: 20px 18px;
+        margin-top: 18px;
+      }
+      .result-card h3 {
+        font-size: 0.95rem; font-weight: 800; color: var(--tea-deep);
+        margin: 0 0 10px; letter-spacing: 0.04em;
+      }
+      .result-card p.desc { margin: 0; font-size: 0.97rem; }
+      ul.aruaru { margin: 0; padding: 0; list-style: none; display: grid; gap: 9px; }
+      ul.aruaru li {
+        background: var(--bg);
+        border-radius: 12px;
+        padding: 10px 13px;
+        font-size: 0.93rem;
+        display: flex; gap: 9px; align-items: flex-start;
+      }
+      ul.aruaru li::before {
+        content: ""; flex: 0 0 auto;
+        width: 9px; height: 9px; border-radius: 50%;
+        background: var(--matcha); margin-top: 0.55em;
+      }
+      .advice-box {
+        background: var(--accent-bg);
+        border-radius: 14px;
+        padding: 14px 15px;
+        font-size: 0.95rem;
+      }
+      .advice-box strong { color: var(--tea-deep); display: block; font-size: 0.82rem; letter-spacing: 0.06em; margin-bottom: 4px; }
+      .products { display: grid; gap: 12px; }
+      .product {
+        border: 1.5px solid var(--line);
+        border-radius: 14px;
+        padding: 14px 15px;
+        background: var(--bg);
+      }
+      .product .p-name { font-weight: 700; font-size: 1rem; margin: 0 0 4px; }
+      .product .p-note { font-size: 0.86rem; color: var(--ink-soft); margin: 0 0 12px; }
+      .btn-room {
+        display: flex; align-items: center; justify-content: center;
+        min-height: 48px;
+        background: var(--tea);
+        color: #fff;
+        border-radius: 999px;
+        text-decoration: none;
+        font-weight: 800; font-size: 0.98rem;
+        letter-spacing: 0.03em;
+        padding: 10px 18px;
+      }
+      .btn-room:active { transform: scale(0.98); }
+      @media (prefers-color-scheme: dark) { .btn-room { color: #2b1c08; } }
+      .btn-retry {
+        display: block; width: 100%;
+        margin-top: 22px; padding: 14px 20px; min-height: 52px;
+        background: var(--card);
+        border: 2px solid var(--matcha);
+        color: var(--matcha-deep);
+        border-radius: 999px;
+        font-size: 1rem; font-weight: 800;
+        cursor: pointer;
+      }
+      .disclosure {
+        font-size: 0.78rem; color: var(--ink-soft);
+        text-align: center; margin: 18px 6px 0; line-height: 1.6;
+      }
+
+      footer {
+        max-width: 560px; margin: 0 auto; width: 100%;
+        padding: 14px 18px 26px;
+        text-align: center;
+      }
+      footer p { font-size: 0.75rem; color: var(--ink-soft); margin: 0; line-height: 1.6; }
+    </style>
+  </head>
+  <body>
+    <main class="wrap">
+
+      <!-- ===== Title screen ===== -->
+      <section id="screen-start" class="screen active" aria-label="診断トップ">
+        <div class="hero">
+          <svg class="cup" width="72" height="56" viewBox="0 0 72 56" aria-hidden="true">
+            <path d="M10 16 h44 v14 a16 16 0 0 1 -16 16 h-12 a16 16 0 0 1 -16 -16 z" fill="var(--matcha-soft)" stroke="var(--matcha)" stroke-width="2.5"/>
+            <path d="M54 20 h4 a8 8 0 0 1 0 16 h-5" fill="none" stroke="var(--matcha)" stroke-width="2.5"/>
+            <path d="M22 4 c-2 3 2 4 0 7 M33 4 c-2 3 2 4 0 7 M44 4 c-2 3 2 4 0 7" fill="none" stroke="var(--tea)" stroke-width="2.5" stroke-linecap="round"/>
+            <path d="M14 52 h36" stroke="var(--tea)" stroke-width="2.5" stroke-linecap="round"/>
+          </svg>
+          <p class="sub">全10問 ・ 約1分</p>
+          <h1>買い物タイプ診断</h1>
+          <p class="lead">いつものお買い物のクセから、あなたの買い物タイプを診断します。なんとなく選ぶ直感で大丈夫。結果にぴったりのおすすめ商品も紹介します。</p>
+          <div class="type-chips" aria-hidden="true">
+            <span>計画ストック型</span><span>セールハンター型</span><span>ごほうび買い型</span>
+            <span>吟味リサーチ型</span><span>コスパ計算型</span><span>衝動ときめき型</span>
+          </div>
+          <button class="btn-primary" id="btn-start" type="button">診断をはじめる</button>
+          <p class="note-small">回答は保存されません。その場で結果が出ます。</p>
+        </div>
+      </section>
+
+      <!-- ===== Quiz ===== -->
+      <section id="screen-quiz" class="screen" aria-label="診断の質問">
+        <div class="progress-row">
+          <span class="progress-count"><span id="progress-now">1</span> <span class="total">/ 10</span></span>
+          <span class="progress-label">買い物タイプ診断</span>
+        </div>
+        <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+        <div class="q-card">
+          <p class="q-num" id="q-num">Q1</p>
+          <p class="q-text" id="q-text"></p>
+          <div class="options" id="options"></div>
+        </div>
+        <button class="btn-back" id="btn-back" type="button">← 前の質問に戻る</button>
+      </section>
+
+      <!-- ===== Result ===== -->
+      <section id="screen-result" class="screen" aria-label="診断結果">
+        <div class="result-head">
+          <svg class="cup" width="56" height="44" viewBox="0 0 72 56" aria-hidden="true" style="display:block;margin:0 auto 4px;">
+            <path d="M10 16 h44 v14 a16 16 0 0 1 -16 16 h-12 a16 16 0 0 1 -16 -16 z" fill="var(--matcha-soft)" stroke="var(--matcha)" stroke-width="2.5"/>
+            <path d="M54 20 h4 a8 8 0 0 1 0 16 h-5" fill="none" stroke="var(--matcha)" stroke-width="2.5"/>
+            <path d="M22 4 c-2 3 2 4 0 7 M33 4 c-2 3 2 4 0 7 M44 4 c-2 3 2 4 0 7" fill="none" stroke="var(--tea)" stroke-width="2.5" stroke-linecap="round"/>
+            <path d="M14 52 h36" stroke="var(--tea)" stroke-width="2.5" stroke-linecap="round"/>
+          </svg>
+          <p class="your-type">あなたの買い物タイプは</p>
+          <h2 id="r-name"></h2>
+          <p class="catch" id="r-catch"></p>
+        </div>
+
+        <div class="result-card">
+          <h3>タイプの説明</h3>
+          <p class="desc" id="r-desc"></p>
+        </div>
+
+        <div class="result-card">
+          <h3>買い物あるある</h3>
+          <ul class="aruaru" id="r-aruaru"></ul>
+        </div>
+
+        <div class="result-card">
+          <h3>ワンポイント</h3>
+          <div class="advice-box"><strong>ワンポイントアドバイス</strong><span id="r-advice"></span></div>
+        </div>
+
+        <div class="result-card">
+          <h3>あなたにおすすめの商品</h3>
+          <div class="products" id="r-products"></div>
+        </div>
+
+        <button class="btn-retry" id="btn-retry" type="button">もう一度診断する</button>
+        <p class="disclosure">このページには楽天ROOMへのアフィリエイトリンクを含みます。</p>
+      </section>
+
+    </main>
+    <footer>
+      <p>このページには楽天ROOMへのアフィリエイトリンクを含みます。</p>
+    </footer>
+
+    <script>
+      // type keys: stock / sale / reward / research / cospa / impulse
+      var QUESTIONS = [
+        {
+          text: "日用品がそろそろ切れそう。あなたはどうする？",
+          options: [
+            { t: "切れる前に、まとめ買いでストックしておく", type: "stock" },
+            { t: "セールの日まで待って、安いときに買う", type: "sale" },
+            { t: "ついでに、ちょっと良いものも一緒に買っちゃう", type: "reward" },
+            { t: "お店で見かけた新しい香りのものを試してみる", type: "impulse" }
+          ]
+        },
+        {
+          text: "気になる家電を見つけたとき、まず何をする？",
+          options: [
+            { t: "口コミやレビューをじっくり読み比べる", type: "research" },
+            { t: "1日あたりの値段に換算して考えてみる", type: "cospa" },
+            { t: "今使っているものの買い替え時期と照らし合わせる", type: "stock" },
+            { t: "価格の移り変わりをチェックして、下がるのを待つ", type: "sale" }
+          ]
+        },
+        {
+          text: "お買い物の途中で、予定になかった可愛い雑貨を見つけたら？",
+          options: [
+            { t: "「今日は頑張ったし」と、自分へのごほうびに買う", type: "reward" },
+            { t: "一目惚れ！迷わずカゴに入れる", type: "impulse" },
+            { t: "似たものを持っていないか思い出してから決める", type: "research" },
+            { t: "本当に使う場面があるか、値段と見比べて考える", type: "cospa" }
+          ]
+        },
+        {
+          text: "大きなセールが始まった日のあなたは？",
+          options: [
+            { t: "開始と同時にチェック。お目当ては逃さない", type: "sale" },
+            { t: "セール前に作っておいたリスト通りに買う", type: "stock" },
+            { t: "見ているうちに、ときめいたものをポチッと買う", type: "impulse" },
+            { t: "割引率だけで決めず、評判も確認してから買う", type: "research" }
+          ]
+        },
+        {
+          text: "スーパーで食材を選ぶときのクセは？",
+          options: [
+            { t: "100gあたりの単価を自然と見てしまう", type: "cospa" },
+            { t: "旬のものや、ちょっといい食材を奮発することもある", type: "reward" },
+            { t: "チラシの特売品を中心に献立を組み立てる", type: "sale" },
+            { t: "一週間分をまとめて買って、買い足しを減らす", type: "stock" }
+          ]
+        },
+        {
+          text: "友だちにおすすめされて気になったコスメ。どうする？",
+          options: [
+            { t: "「良さそう！」とすぐ試したくなる", type: "impulse" },
+            { t: "成分や口コミを調べてから買うか決める", type: "research" },
+            { t: "プチプラの似た商品がないか探してみる", type: "cospa" },
+            { t: "自分へのプレゼントとして、ちょっと奮発して買う", type: "reward" }
+          ]
+        },
+        {
+          text: "ネットで買い物をするとき、送料無料ラインまであと少しだったら？",
+          options: [
+            { t: "いつか使う日用品を足して、まとめて届けてもらう", type: "stock" },
+            { t: "本当に必要なものか計算して、無理には足さない", type: "cospa" },
+            { t: "前から気になっていた小物をこの機会に買う", type: "reward" },
+            { t: "クーポンやポイント還元と組み合わせて一番お得に", type: "sale" }
+          ]
+        },
+        {
+          text: "冬物の服を買うタイミングは？",
+          options: [
+            { t: "素材やサイズ感をしっかり確かめてから買う", type: "research" },
+            { t: "年末のセールやクリアランスを狙う", type: "sale" },
+            { t: "店頭で一目惚れしたものをその場で買う", type: "impulse" },
+            { t: "寒くなる前に、早めに準備しておく", type: "stock" }
+          ]
+        },
+        {
+          text: "ちょっと高めの調理器具、買うか迷ったら？",
+          options: [
+            { t: "何年使えるか、元が取れるか計算する", type: "cospa" },
+            { t: "「これで料理が楽しくなりそう」で決める", type: "impulse" },
+            { t: "今あるもので足りるか、収納場所も含めて考える", type: "stock" },
+            { t: "実際に使った人のレビューを何件も読む", type: "research" }
+          ]
+        },
+        {
+          text: "月末、お財布に少し余裕があったら？",
+          options: [
+            { t: "おいしいスイーツで自分をねぎらう", type: "reward" },
+            { t: "次の大きな買い物のために、とっておく", type: "cospa" },
+            { t: "ポイントアップの日に合わせて欲しいものを買う", type: "sale" },
+            { t: "気分でふらっと立ち寄ったお店で何か買う", type: "impulse" }
+          ]
+        }
+      ];
+
+      var TYPES = {
+        stock: {
+          name: "計画ストック型",
+          catch: "「切らしてからじゃ遅い」が口ぐせの、頼れる段取り上手",
+          desc: "買い物は暮らしのリズムそのもの。なくなる前に気づいて、必要なものを必要な分だけそろえておくのが得意なタイプです。まとめ買いで買い物の回数自体を減らすから、時間にもお財布にもゆとりが生まれます。計画的だけど堅苦しくなく、「あると安心」をさりげなく積み重ねていける暮らし上手さんです。",
+          aruaru: [
+            "洗剤やコンタクトは、残りが少なくなった時点で次の分がもう届いている",
+            "買い物リストを作ってからお店に行くのが当たり前",
+            "「ちょうど切れた！」という場面がほとんどない"
+          ],
+          advice: "ストックの置き場所を決めておくと、買いすぎや二重買いがぐっと減ります。たまには計画外の小さな寄り道買いも、暮らしの潤いとして楽しんでみてください。",
+          products: [
+            { name: "ワンデーアキュビュー オアシス 90枚×2箱", note: "毎日使うものこそ、切らす前にまとめ買いが安心。", url: "https://room.rakuten.co.jp/oolong_tea/1700404631889180" },
+            { name: "FULNG お風呂ヘアキャッチャー", note: "お風呂の排水口ケアを楽にする、小さな頼れる味方。", url: "https://room.rakuten.co.jp/oolong_tea/1700403966717206" }
+          ]
+        },
+        sale: {
+          name: "セールハンター型",
+          catch: "お得情報のアンテナは誰にも負けない、セールの申し子",
+          desc: "チラシやセール情報を見つけると目が輝くタイプ。同じものを買うなら、少しでもお得に買えた方がうれしいですよね。その情報収集力は、家族や友だちからも頼りにされているはずです。ただ安いから買うのではなく、「欲しかったものをお得に」がモットーなら、満足度はさらに上がります。",
+          aruaru: [
+            "セールの開始日はだいたい頭に入っている",
+            "「それ、セールで安く買えたよ」が決めゼリフ",
+            "ポイントアップの日を狙って買い物をまとめる"
+          ],
+          advice: "欲しいものリストをスマホにメモしておくと、セールの波に乗っても買いすぎずに済みます。「定価だったら買うかな？」と一呼吸おくのが合言葉です。",
+          products: [
+            { name: "Dark Angel 裏起毛パンツ", note: "冬の寒さ対策に。セールのタイミングで狙いたい一本。", url: "https://room.rakuten.co.jp/oolong_tea/1700404207501291" },
+            { name: "リンツ リンドール", note: "訳ありのお得な詰め合わせは、見つけたらチェック。", url: "https://room.rakuten.co.jp/oolong_tea/1700404421890303" }
+          ]
+        },
+        reward: {
+          name: "ごほうび買い型",
+          catch: "頑張った日には、ちょっと良いものを。自分をねぎらう達人",
+          desc: "毎日を頑張る自分に、ささやかなごほうびをあげるのが上手なタイプです。おいしいチョコやお気に入りのコスメひとつで、明日の元気がチャージされるのを知っています。無駄遣いとは少し違って、「うれしい」を買っているのがこのタイプの賢さ。暮らしの中に小さな楽しみを見つける感性が、毎日を明るくしています。",
+          aruaru: [
+            "仕事や家事を頑張った日は、つい自分に何か買いたくなる",
+            "「今日は特別」が口ぐせで、家族にも甘いものを分けがち",
+            "ごほうびの予算は、なんとなく心の中で決まっている"
+          ],
+          advice: "ごほうびの予算や頻度をゆるく決めておくと、罪悪感なく思いきり楽しめます。お気に入りを少しずつ集めていくコレクション感覚もおすすめです。",
+          products: [
+            { name: "リンツ リンドール", note: "頑張った日のごほうびにぴったりの、なめらかチョコ。", url: "https://room.rakuten.co.jp/oolong_tea/1700404421890303" },
+            { name: "KATE リップモンスター", note: "気分が上がる一本。自分への小さなプレゼントに。", url: "https://room.rakuten.co.jp/oolong_tea/1700404421999335" }
+          ]
+        },
+        research: {
+          name: "吟味リサーチ型",
+          catch: "買ってから後悔しないために、調べる時間も楽しみのうち",
+          desc: "買う前のリサーチをとことん楽しめるタイプです。口コミを読み比べたり、内容を比べたりする時間そのものがワクワクにつながっています。その分、買ったあとの満足度が高く、「失敗した買い物」が少ないのが自慢のはず。大きな買い物ほど本領発揮で、周りからも「買う前に相談したい人」として頼られています。",
+          aruaru: [
+            "レビューは星の数より、低評価の内容をよく読む",
+            "比較メモを作ったことがある、または作りたくなる",
+            "買うと決めるまでに数日かけることも珍しくない"
+          ],
+          advice: "調べる期限をゆるく決めておくと、迷いすぎて買い逃すことが減ります。最後は「一番ワクワクしたもの」を信じて大丈夫です。",
+          products: [
+            { name: "甲羅組 カット生ずわい蟹", note: "食べやすくカット済み。特別な日の食卓にじっくり選ぶ一品。", url: "https://room.rakuten.co.jp/oolong_tea/1700404631657157" },
+            { name: "おせち福袋", note: "中身わくわくの福袋タイプ。年末年始の準備に。", url: "https://room.rakuten.co.jp/oolong_tea/1700403966535293" }
+          ]
+        },
+        cospa: {
+          name: "コスパ計算型",
+          catch: "値段の裏側まで見えている、頼れるお財布の番人",
+          desc: "「高い・安い」ではなく「値段に見合っているか」で判断できるタイプです。単価や長く使えるかを自然と計算してしまうその感覚は、暮らしの強い味方。安さだけに飛びつかず、長く使えるものを選ぶ目も持っています。家計全体を見渡す力があるので、大きな出費のときほど冷静で頼れる存在です。",
+          aruaru: [
+            "100gあたり、1回あたりの値段をすぐ割り出してしまう",
+            "「これは元が取れる」が買い物の決め手になることが多い",
+            "セール価格より、普段の単価を覚えているものの方が多い"
+          ],
+          advice: "コスパの物差しに「時間」も加えると、さらに買い物上手に。手間が減るものは、値段以上の価値があることも多いですよ。",
+          products: [
+            { name: "FULNG お風呂ヘアキャッチャー", note: "排水口の掃除の手間を減らす、コスパの良い小さな工夫。", url: "https://room.rakuten.co.jp/oolong_tea/1700403966717206" },
+            { name: "Dark Angel 裏起毛パンツ", note: "暖かさと価格のバランスで選びたい、冬の定番候補。", url: "https://room.rakuten.co.jp/oolong_tea/1700404207501291" }
+          ]
+        },
+        impulse: {
+          name: "衝動ときめき型",
+          catch: "「かわいい！」の直感が冴える、ときめきセンサー全開タイプ",
+          desc: "お店や画面で「これだ！」と心が動く瞬間を大切にするタイプです。その直感は意外と当たっていて、買ったものが暮らしのお気に入りになることも多いはず。計画通りの買い物にはない出会いを楽しめるのが、このタイプの豊かさです。ときめきを味方につけると、毎日の買い物が小さなイベントになります。",
+          aruaru: [
+            "予定外の買い物ほど、思い出に残るお気に入りになりがち",
+            "「一目惚れ」が買い物の理由の半分以上",
+            "買ったあとのワクワクを想像するのが大好き"
+          ],
+          advice: "大きな買い物だけは一晩寝かせてみると、ときめきの精度がさらに上がります。小さな一目惚れは、暮らしのスパイスとして堂々と楽しんでください。",
+          products: [
+            { name: "KATE リップモンスター", note: "見た瞬間に心が動く、人気のリップ。", url: "https://room.rakuten.co.jp/oolong_tea/1700404421999335" },
+            { name: "リンツ リンドール", note: "パッケージを開ける瞬間からワクワクするチョコ。", url: "https://room.rakuten.co.jp/oolong_tea/1700404421890303" }
+          ]
+        }
+      };
+
+      var answers = [];
+      var current = 0;
+
+      var scrStart = document.getElementById("screen-start");
+      var scrQuiz = document.getElementById("screen-quiz");
+      var scrResult = document.getElementById("screen-result");
+
+      function show(screen) {
+        scrStart.classList.remove("active");
+        scrQuiz.classList.remove("active");
+        scrResult.classList.remove("active");
+        screen.classList.add("active");
+        window.scrollTo(0, 0);
+      }
+
+      function renderQuestion() {
+        var q = QUESTIONS[current];
+        document.getElementById("progress-now").textContent = String(current + 1);
+        document.getElementById("progress-fill").style.width = ((current + 1) / QUESTIONS.length * 100) + "%";
+        document.getElementById("q-num").textContent = "Q" + (current + 1);
+        document.getElementById("q-text").textContent = q.text;
+        var box = document.getElementById("options");
+        box.innerHTML = "";
+        q.options.forEach(function (opt) {
+          var b = document.createElement("button");
+          b.type = "button";
+          b.className = "opt";
+          b.textContent = opt.t;
+          b.addEventListener("click", function () {
+            answers[current] = opt.type;
+            if (current < QUESTIONS.length - 1) {
+              current++;
+              renderQuestion();
+            } else {
+              showResult();
+            }
+          });
+          box.appendChild(b);
+        });
+        document.getElementById("btn-back").disabled = current === 0;
+      }
+
+      function decideType() {
+        var scores = {};
+        var lastChosenAt = {};
+        answers.forEach(function (type, i) {
+          scores[type] = (scores[type] || 0) + 1;
+          lastChosenAt[type] = i;
+        });
+        var best = null;
+        Object.keys(scores).forEach(function (type) {
+          if (
+            best === null ||
+            scores[type] > scores[best] ||
+            (scores[type] === scores[best] && lastChosenAt[type] > lastChosenAt[best])
+          ) {
+            best = type;
+          }
+        });
+        return best;
+      }
+
+      function showResult() {
+        var type = TYPES[decideType()];
+        document.getElementById("r-name").textContent = type.name;
+        document.getElementById("r-catch").textContent = type.catch;
+        document.getElementById("r-desc").textContent = type.desc;
+        var ul = document.getElementById("r-aruaru");
+        ul.innerHTML = "";
+        type.aruaru.forEach(function (item) {
+          var li = document.createElement("li");
+          li.textContent = item;
+          ul.appendChild(li);
+        });
+        document.getElementById("r-advice").textContent = type.advice;
+        var pbox = document.getElementById("r-products");
+        pbox.innerHTML = "";
+        type.products.forEach(function (p) {
+          var div = document.createElement("div");
+          div.className = "product";
+          var name = document.createElement("p");
+          name.className = "p-name";
+          name.textContent = p.name;
+          var note = document.createElement("p");
+          note.className = "p-note";
+          note.textContent = p.note;
+          var a = document.createElement("a");
+          a.className = "btn-room";
+          a.href = p.url;
+          a.target = "_blank";
+          a.rel = "noopener";
+          a.textContent = "楽天ROOMで見る";
+          div.appendChild(name);
+          div.appendChild(note);
+          div.appendChild(a);
+          pbox.appendChild(div);
+        });
+        show(scrResult);
+      }
+
+      document.getElementById("btn-start").addEventListener("click", function () {
+        answers = [];
+        current = 0;
+        renderQuestion();
+        show(scrQuiz);
+      });
+      document.getElementById("btn-back").addEventListener("click", function () {
+        if (current > 0) {
+          current--;
+          renderQuestion();
+        }
+      });
+      document.getElementById("btn-retry").addEventListener("click", function () {
+        answers = [];
+        current = 0;
+        show(scrStart);
+      });
+    </script>
+  </body>
+</html>
