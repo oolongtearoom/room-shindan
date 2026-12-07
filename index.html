@@ -2,8 +2,8 @@
 <html lang="ja">
   <head>
     <meta charset="utf-8" />
-    <meta name="google-site-verification" content="NL8x7fGi9ysqLyKo1Xhmxy50Yvgre77O5oLd-TODWaI" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="google-site-verification" content="NL8x7fGi9ysqLyKo1Xhmxy50Yvgre77O5oLd-TODWaI" />
     <meta name="color-scheme" content="light dark" />
     <link rel="icon" href="data:," />
     <title>買い物タイプ診断｜10の質問でわかる買い物のクセ【楽天ROOM版・無料】</title>
@@ -660,20 +660,12 @@
         type.products.forEach(function (p) {
           var div = document.createElement("div");
           div.className = "product";
-          var name = document.createElement("p");
-          name.className = "p-name";
-          name.textContent = p.name;
-          var note = document.createElement("p");
-          note.className = "p-note";
-          note.textContent = p.note;
           var a = document.createElement("a");
           a.className = "btn-room";
           a.href = p.url;
           a.target = "_blank";
           a.rel = "noopener";
-          a.textContent = "楽天ROOMで見る";
-          div.appendChild(name);
-          div.appendChild(note);
+          a.textContent = "あなたにおすすめの商品を見る";
           div.appendChild(a);
           pbox.appendChild(div);
         });
