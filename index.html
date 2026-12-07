@@ -657,7 +657,7 @@
         document.getElementById("r-advice").textContent = type.advice;
         var pbox = document.getElementById("r-products");
         pbox.innerHTML = "";
-        type.products.forEach(function (p) {
+        type.products.forEach(function (p, idx) {
           var div = document.createElement("div");
           div.className = "product";
           var a = document.createElement("a");
@@ -665,7 +665,7 @@
           a.href = p.url;
           a.target = "_blank";
           a.rel = "noopener";
-          a.textContent = "あなたにおすすめの商品を見る";
+          a.textContent = "おすすめ" + (idx + 1);
           div.appendChild(a);
           pbox.appendChild(div);
         });
