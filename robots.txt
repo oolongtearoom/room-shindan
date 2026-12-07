@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://oolongtearoom.github.io/room-shindan/sitemap.xml
